@@ -134,18 +134,25 @@ async function run() {
     });
 
     app.put("/courses/:id", async (req, res) => {
-      const id = req.params.id;
-      const updatedCourse = req.body;
-      try {
-        const result = await coursesCollection.updateOne(
-          { _id: new ObjectId(id) }, 
-          { $set: updatedCourse }
-        );
-        res.send(result);
-      } catch (error) {
-        res.status(500).send({ message: "Failed to update course" });
-      }
-    });
+  const id = req.params.id;
+  if (!ObjectId.isValid(id)) {
+    return res.status(400).send({ message: "Invalid course ID" });
+  }
+  const updatedCourse = req.body;
+  try {
+    const result = await coursesCollection.updateOne(
+      { _id: new ObjectId(id) },
+      { $set: updatedCourse }
+    );
+    if (result.matchedCount === 0) {
+      return res.status(404).send({ message: "Course not found" });
+    }
+    res.send(result);
+  } catch (error) {
+    res.status(500).send({ message: "Failed to update course" });
+  }
+});
+
 
     app.delete('/courses/:id', async (req, res) => {
       const id = req.params.id;
